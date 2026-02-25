@@ -1,0 +1,383 @@
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LabGenius | Shadow Laboratory</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+        :root {
+            --shadow-purple: #6d28d9;
+            --shadow-blue: #2563eb;
+            --dna-a: #ff4d4d;
+            --dna-t: #4d94ff;
+            --dna-c: #4dff88;
+            --dna-g: #ffcc4d;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: #020617;
+            color: #e2e8f0;
+        }
+
+        /* Effet de scan néon */
+        .neon-border {
+            border: 1px solid var(--shadow-purple);
+            box-shadow: 0 0 15px rgba(109, 40, 217, 0.3);
+        }
+
+        .dna-base {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 44px;
+            margin: 3px;
+            border-radius: 4px;
+            font-family: 'Fira Code', monospace;
+            font-weight: bold;
+            color: #000;
+            text-shadow: 0 0 2px rgba(255,255,255,0.5);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .dna-base:hover { 
+            transform: scale(1.1) rotate(5deg);
+            filter: brightness(1.2);
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        .base-A { background: linear-gradient(135deg, #ff4d4d, #b30000); color: white; }
+        .base-T { background: linear-gradient(135deg, #4d94ff, #0052cc); color: white; }
+        .base-C { background: linear-gradient(135deg, #4dff88, #009933); color: white; }
+        .base-G { background: linear-gradient(135deg, #ffcc4d, #b38600); color: white; }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(109, 40, 217, 0.2);
+        }
+
+        .nav-link {
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link.active {
+            background: linear-gradient(90deg, rgba(109, 40, 217, 0.2) 0%, transparent 100%);
+            color: #a78bfa;
+            border-left: 4px solid #6d28d9;
+        }
+
+        .level-up-anim {
+            animation: levelUp 0.5s ease-out;
+        }
+
+        @keyframes levelUp {
+            0% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.05); filter: brightness(2); }
+            100% { transform: scale(1); filter: brightness(1); }
+        }
+    </style>
+</head>
+<body class="h-screen overflow-hidden flex">
+
+    <!-- Sidebar Style "Système" -->
+    <nav class="w-64 bg-slate-950 border-r border-purple-900/30 flex flex-col z-20">
+        <div class="p-8 border-b border-purple-900/20">
+            <h1 class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-blue-400 tracking-tighter italic">
+                LAB GENIUS
+            </h1>
+            <div class="flex items-center gap-2 mt-2">
+                <span class="text-[10px] bg-purple-900/50 text-purple-300 px-2 py-0.5 rounded border border-purple-500/30 uppercase font-bold">Rang A</span>
+                <span class="text-[10px] text-slate-500 font-mono">ID: S-RANK-01</span>
+            </div>
+        </div>
+
+        <div class="flex-1 py-6 space-y-1" id="main-nav">
+            <button onclick="router.navigate('dashboard')" class="nav-link w-full text-left px-8 py-4 flex items-center gap-4 hover:bg-white/5" data-page="dashboard">
+                <span class="text-sm font-semibold tracking-widest uppercase">Tableau de Bord</span>
+            </button>
+            <button onclick="router.navigate('sequencer')" class="nav-link w-full text-left px-8 py-4 flex items-center gap-4 hover:bg-white/5" data-page="sequencer">
+                <span class="text-sm font-semibold tracking-widest uppercase">Éditeur de Génome</span>
+            </button>
+            <button onclick="router.navigate('synthesis')" class="nav-link w-full text-left px-8 py-4 flex items-center gap-4 hover:bg-white/5" data-page="synthesis">
+                <span class="text-sm font-semibold tracking-widest uppercase">Unité de Synthèse</span>
+            </button>
+            <button onclick="router.navigate('library')" class="nav-link w-full text-left px-8 py-4 flex items-center gap-4 hover:bg-white/5" data-page="library">
+                <span class="text-sm font-semibold tracking-widest uppercase">Grimoire Génomique</span>
+            </button>
+        </div>
+
+        <div class="p-6 border-t border-purple-900/20 bg-black/40">
+            <p class="text-[10px] text-slate-500 leading-tight">
+                Mage : <span class="text-purple-400">Webster Sturgis</span><br>
+                Status : <span class="text-green-400 font-bold uppercase">Connecté</span>
+            </p>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col relative">
+        <!-- Overlay Grid Background -->
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10 pointer-events-none"></div>
+        
+        <header class="h-20 border-b border-purple-900/20 flex items-center justify-between px-10 bg-slate-950/50 backdrop-blur-md">
+            <h2 id="page-title" class="text-xl font-bold text-slate-200 tracking-widest uppercase italic">Interface du Système</h2>
+            <div class="flex items-center gap-6">
+                <div class="flex flex-col items-end">
+                    <span class="text-[10px] text-purple-400 font-bold uppercase tracking-widest">Mana Stabilisé</span>
+                    <div class="w-32 h-1.5 bg-slate-800 rounded-full mt-1 overflow-hidden">
+                        <div class="w-4/5 h-full bg-gradient-to-r from-blue-600 to-purple-500 shadow-[0_0_10px_#6d28d9]"></div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div id="app-view" class="flex-1 overflow-y-auto p-10 z-10">
+            <!-- Content Injected Here -->
+        </div>
+    </main>
+
+    <!-- UI Overlay elements -->
+    <div id="toast" class="fixed bottom-10 right-10 translate-y-20 opacity-0 transition-all duration-500 z-50">
+        <div class="bg-slate-900 border border-purple-500 shadow-[0_0_20px_rgba(109,40,217,0.4)] px-8 py-4 rounded-sm flex items-center gap-4">
+            <div class="w-1 h-8 bg-purple-500"></div>
+            <span id="toast-message" class="text-sm font-bold tracking-widest uppercase"></span>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const VALID_BASES = ['A', 'T', 'G', 'C'];
+        const GENE_LIBRARY = [
+            { id: 1, name: "Gène de l'Ombre", sequence: "ATGCCGTAGC", description: "Capacité d'extraction d'ombres." },
+            { id: 2, name: "Vitesse Divine", sequence: "CCGGAAAATTTA", description: "Accélération des synapses nerveuses." },
+            { id: 3, name: "Régénération", sequence: "TAGCTAGCTAGC", description: "Reconstruction cellulaire rapide." }
+        ];
+
+        // État Global
+        const state = {
+            currentSequence: "ATGCGT",
+            logs: [],
+            storedCount: 0,
+            isSynthesizing: false
+        };
+
+        const ui = {
+            notify(msg) {
+                const toast = document.getElementById('toast');
+                document.getElementById('toast-message').textContent = msg;
+                toast.classList.remove('translate-y-20', 'opacity-0');
+                setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+            },
+            renderDNA(seq) {
+                return seq.split('').map(b => `<span class="dna-base base-${b}">${b}</span>`).join('');
+            }
+        };
+
+        const pages = {
+            dashboard() {
+                return `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="glass-panel p-8 rounded-sm neon-border">
+                            <h3 class="text-purple-400 text-xs font-bold uppercase tracking-widest mb-2">Quêtes Complétées</h3>
+                            <div class="text-5xl font-bold font-mono text-white">${state.storedCount}</div>
+                            <div class="mt-4 text-[10px] text-slate-500 uppercase italic">Séquences synthétisées avec succès</div>
+                        </div>
+                        <div class="glass-panel p-8 rounded-sm border border-slate-800">
+                            <h3 class="text-blue-400 text-xs font-bold uppercase tracking-widest mb-2">Mana de Séquence</h3>
+                            <div class="text-2xl font-mono text-slate-300 truncate">${state.currentSequence}</div>
+                            <div class="mt-4 h-1 bg-slate-800"><div class="h-full bg-blue-500" style="width: 60%"></div></div>
+                        </div>
+                        <div class="glass-panel p-8 rounded-sm border border-slate-800">
+                            <h3 class="text-green-400 text-xs font-bold uppercase tracking-widest mb-2">Status Système</h3>
+                            <div class="text-lg font-bold text-white uppercase italic">Optimal</div>
+                            <div class="mt-2 text-[10px] text-slate-500">Aucun bug de corruption détecté</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-12 bg-slate-900/40 p-1 border border-purple-900/10 rounded-sm">
+                        <div class="p-6">
+                            <h3 class="text-sm font-bold uppercase tracking-widest text-slate-400 mb-6 flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 bg-purple-500 rounded-full animate-ping"></span> Logs du Système
+                            </h3>
+                            <div class="space-y-3 font-mono text-xs">
+                                ${state.logs.length === 0 ? '<p class="text-slate-600">En attente d\'instructions...</p>' : 
+                                state.logs.slice(-6).reverse().map(l => `<div class="flex gap-4 p-3 bg-black/20 border-l border-purple-500/30">
+                                    <span class="text-purple-500">[${l.time}]</span>
+                                    <span class="text-slate-300">${l.text}</span>
+                                </div>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            sequencer() {
+                return `
+                    <div class="max-w-4xl mx-auto space-y-8">
+                        <div class="glass-panel p-10 neon-border rounded-sm">
+                            <h3 class="text-xl font-bold text-purple-300 mb-8 italic tracking-widest">ÉDITEUR DE CODE GÉNÉTIQUE</h3>
+                            
+                            <div class="bg-black/60 p-12 rounded-sm border border-purple-500/20 mb-8 flex flex-wrap justify-center shadow-inner">
+                                ${ui.renderDNA(state.currentSequence)}
+                            </div>
+
+                            <div class="space-y-6">
+                                <input type="text" id="dna-input" value="${state.currentSequence}" 
+                                    class="w-full bg-slate-950 border border-slate-800 p-4 rounded-sm font-mono text-purple-400 uppercase tracking-[0.5em] outline-none focus:border-purple-500 transition-all text-center text-xl">
+                                
+                                <div class="grid grid-cols-2 gap-4">
+                                    <button onclick="actions.save()" class="bg-purple-700 hover:bg-purple-600 text-white font-bold py-4 px-8 uppercase tracking-widest transition-all">Enregistrer</button>
+                                    <button onclick="actions.mutate()" class="border border-purple-500 text-purple-400 hover:bg-purple-500/10 font-bold py-4 px-8 uppercase tracking-widest transition-all">Mutation</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            synthesis() {
+                return `
+                    <div class="max-w-2xl mx-auto text-center">
+                        <div class="glass-panel p-16 neon-border relative overflow-hidden">
+                            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-purple-500 to-transparent"></div>
+                            
+                            <div class="mb-10 inline-block p-6 rounded-full bg-purple-500/10 border border-purple-500/30">
+                                <svg class="w-16 h-16 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                </svg>
+                            </div>
+                            
+                            <h2 class="text-3xl font-bold text-white mb-4 italic tracking-widest">CHAMBRE DE SYNTHÈSE</h2>
+                            <p class="text-slate-400 font-mono mb-12">PRÉPARATION : <span class="text-purple-400">${state.currentSequence}</span></p>
+
+                            <div id="synth-area" class="${state.isSynthesizing ? '' : 'hidden'} mb-10">
+                                <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                                    <div id="synth-progress" class="h-full bg-gradient-to-r from-blue-500 to-purple-500 shadow-[0_0_15px_#6d28d9] w-0 transition-all duration-100"></div>
+                                </div>
+                                <p id="synth-status" class="mt-4 text-xs font-bold text-purple-400 animate-pulse uppercase tracking-[0.3em]">Synchronisation avec le système...</p>
+                            </div>
+
+                            <button id="synth-btn" onclick="actions.startSynthesis()" 
+                                class="w-full py-5 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xl uppercase tracking-[0.2em] shadow-lg shadow-purple-900/20 transition-all disabled:opacity-30 disabled:cursor-not-allowed">
+                                Éveiller la Séquence
+                            </button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            library() {
+                return `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        ${GENE_LIBRARY.map(g => `
+                            <div class="glass-panel p-8 border-l-4 border-l-purple-600 hover:bg-purple-900/10 transition-all cursor-pointer group" onclick="actions.load('${g.sequence}')">
+                                <h3 class="text-xl font-bold text-white group-hover:text-purple-400 transition-colors italic">${g.name}</h3>
+                                <p class="text-sm text-slate-500 mt-2 mb-6">${g.description}</p>
+                                <div class="bg-black/40 p-4 font-mono text-[10px] text-purple-300 break-all border border-white/5">
+                                    ${g.sequence}
+                                </div>
+                                <div class="mt-4 text-[10px] text-slate-600 uppercase font-bold tracking-widest">Cliquez pour équiper</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+        };
+
+        const actions = {
+            log(msg) {
+                const now = new Date();
+                state.logs.push({ time: now.toLocaleTimeString(), text: msg });
+            },
+            save() {
+                const val = document.getElementById('dna-input').value.toUpperCase();
+                if ([...val].every(b => VALID_BASES.includes(b))) {
+                    state.currentSequence = val;
+                    this.log("Séquence synchronisée.");
+                    ui.notify("Mise à jour du Système réussie.");
+                    router.refresh();
+                } else {
+                    ui.notify("ERREUR : Séquence incompatible !");
+                }
+            },
+            mutate() {
+                if (!state.currentSequence) return;
+                let arr = state.currentSequence.split('');
+                const idx = Math.floor(Math.random() * arr.length);
+                const b = VALID_BASES[Math.floor(Math.random() * 4)];
+                arr[idx] = b;
+                state.currentSequence = arr.join('');
+                this.log(`Mutation détectée à l'index ${idx}.`);
+                ui.notify("Évolution génétique confirmée.");
+                router.refresh();
+            },
+            load(seq) {
+                state.currentSequence = seq;
+                this.log("Données chargées depuis le Grimoire.");
+                ui.notify("Données transmises à l'éditeur.");
+            },
+            startSynthesis() {
+                if (state.isSynthesizing) return;
+                state.isSynthesizing = true;
+                router.refresh();
+
+                const bar = document.getElementById('synth-progress');
+                const btn = document.getElementById('synth-btn');
+                const area = document.getElementById('synth-area');
+                area.classList.remove('hidden');
+                btn.disabled = true;
+
+                let p = 0;
+                const itv = setInterval(() => {
+                    p += 2;
+                    if (bar) bar.style.width = p + "%";
+                    if (p >= 100) {
+                        clearInterval(itv);
+                        state.isSynthesizing = false;
+                        state.storedCount++;
+                        this.log(`Séquence éveillée avec succès : ${state.currentSequence}`);
+                        ui.notify("LEVEL UP : Synthèse Terminée.");
+                        setTimeout(() => router.refresh(), 1000);
+                    }
+                }, 40);
+            }
+        };
+
+        const router = {
+            currentPage: 'dashboard',
+            navigate(p) {
+                this.currentPage = p;
+                this.render();
+            },
+            refresh() { this.render(); },
+            render() {
+                const view = document.getElementById('app-view');
+                const title = document.getElementById('page-title');
+                
+                document.querySelectorAll('.nav-link').forEach(l => {
+                    l.classList.remove('active');
+                    if (l.dataset.page === this.currentPage) l.classList.add('active');
+                });
+
+                if (pages[this.currentPage]) {
+                    view.innerHTML = pages[this.currentPage]();
+                    const btn = document.querySelector(`[data-page="${this.currentPage}"]`);
+                    title.textContent = btn ? btn.textContent.trim() : "Système";
+                }
+            }
+        };
+
+        window.onload = () => {
+            router.navigate('dashboard');
+            actions.log("Initialisation de l'interface S-Rank...");
+        };
+    </script>
+</body>
+</html>
